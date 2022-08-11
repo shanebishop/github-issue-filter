@@ -3,6 +3,7 @@ import axios from 'axios';
 import React from 'react';
 
 const urlApi = 'https://dsgithub.trendmicro.com/api/v3';
+const beanBoardProjectId = 83; // This was found using the /orgs/deep-security/projects API endpoint
 
 class App extends React.Component {
   constructor(props) {
@@ -72,16 +73,6 @@ class App extends React.Component {
   }
 
   fetchData() {
-    // TODO We can't use environment variables, because we are in the browser
-    // We also can't store credentials in Git
-    // So I need use basic auth instead
-    // I need text fields in the UI to retrieve the username and password, and then send the request to the API
-    // const authToken = process.env.PERSONAL_AUTH_TOKEN;
-    // if (!authToken) {
-    //   throw new Error('PERSONAL_AUTH_TOKEN environment variable must be set!');
-    // }
-
-    console.log('In fetchData');
     const config = {
       headers: {
         'Content-Type': 'application/json',
@@ -90,17 +81,25 @@ class App extends React.Component {
       }
     };
 
-    // TODO This will likely only give back some issues, and not all of them
-    // I need some way to request all of them, but filtering by user
+    // TODO Loop to get all issues (the API only gives back 30 issues per request)
     axios.get(`${urlApi}/issues?state=all&sort=updated&since=${App.weekAgoUTCTimestamp()}`, config)
       .then((resp) => {
-        console.log(resp);
+        console.log(resp.data);
         this.processData(resp.data);
         this.setState({haveData: true});
       })
       .catch((err) => {
         console.log(err);
       });
+
+    axios.get(`${urlApi}/projects/${beanBoardProjectId}/columns`, config)
+    .then((resp) => {
+      console.log(resp);
+      // TODO Do something with resp.data
+    })
+    .catch((err) => {
+      console.log(err);
+    });
   }
 
   processData(issues) {
@@ -108,6 +107,10 @@ class App extends React.Component {
     //   .forEach(issue => {
     //     console.log(`${issue.updated_at} ${issue.title} ${issue.state} ${issue.pull_request}`);
     //   });
+
+    const openIssues = [];
+    const inProgressIssues = [];
+    const closedIssues = [];
 
     this.setState({issues: issues.filter(issue => App.isIssue(issue))});
   }
