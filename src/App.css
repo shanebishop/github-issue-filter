@@ -1,19 +1,10 @@
 .App {
-  text-align: center;
+  text-align: left;
+  background-color: #282c34;
+  color: white;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
+/*.App-header {
   background-color: #282c34;
   min-height: 20vh;
   display: flex;
@@ -22,7 +13,7 @@
   justify-content: center;
   font-size: calc(10px + 2vmin);
   color: white;
-}
+}*/
 
 .App-link {
   color: #61dafb;
@@ -35,4 +26,24 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+table {
+  border-collapse: collapse;
+  padding: 0px;
+}
+
+td, th {
+  border-collapse: collapse;
+  border-color: black;
+  border: 1px solid;
+  padding: 10px;
+}
+
+a:link {
+  color: #61dafb;
+}
+
+a:visited {
+  color: rgb(175, 113, 221);
 }

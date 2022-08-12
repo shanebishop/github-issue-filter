@@ -11,7 +11,8 @@ class App extends React.Component {
 
     this.state = {
       authToken: '',
-      issues: []
+      issues: [],
+      fetching: false,
     };
 
     this.passwordFieldChanged = this.passwordFieldChanged.bind(this);
@@ -21,38 +22,46 @@ class App extends React.Component {
   }
 
   render() {
-    console.log(this.state.issues.length)
+    var dataDisplay = <p>Enter auth token and click button to fetch data.</p>;
+
+    if (this.state.issues.length !== 0) {
+      dataDisplay = (
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {this.state.issues.map((issue, index) => {
+              return <tr key={index}>
+                <td>{issue.repository.full_name} #{issue.number}</td>
+                <td>
+                  <a
+                    href={issue.html_url} target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {issue.title}
+                  </a>
+                </td>
+                <td>{issue.state}</td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      );
+    } else if (this.state.fetching) {
+      dataDisplay = <p>Please wait while data is fetched.</p>;
+    }
 
     return (
       <div className="App">
-        <header className="App-header">
-          <label>Personal auth token:</label>
-          <input type="password" id="token" name="token" onChange={this.passwordFieldChanged}></input>
-          <button onClick={this.onFetchDataBtnPressed}>Fetch data</button>
-        </header>
-        {this.state.issues.length !== 0 ?
-          <>
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Title</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {this.state.issues.map(issue => {
-                  return <tr>
-                    <td>{issue.number}</td>
-                    <td>{issue.title}</td>
-                    <td>{issue.state}</td>
-                  </tr>;
-                })}
-              </tbody>
-            </table>
-          </>
-          : null
-        }
+        <label>Personal auth token:</label>
+        <input type="password" id="token" name="token" onChange={this.passwordFieldChanged}></input>
+        <button onClick={this.onFetchDataBtnPressed}>Fetch data</button>
+        {dataDisplay}
       </div>
     );
   }
@@ -73,6 +82,8 @@ class App extends React.Component {
   }
 
   fetchData() {
+    this.setState({fetching: true});
+
     const config = {
       headers: {
         'Content-Type': 'application/json',
@@ -86,31 +97,29 @@ class App extends React.Component {
       .then((resp) => {
         console.log(resp.data);
         this.processData(resp.data);
-        this.setState({haveData: true});
+        this.setState({fetching: true});
+      })
+      .catch((err) => {
+        console.log(err);
+        this.setState({fetching: false});
+      });
+
+    /*
+    axios.get(`${urlApi}/projects/${beanBoardProjectId}/columns`, config)
+      .then((resp) => {
+        console.log(resp);
+        // TODO Do something with resp.data
       })
       .catch((err) => {
         console.log(err);
       });
-
-    axios.get(`${urlApi}/projects/${beanBoardProjectId}/columns`, config)
-    .then((resp) => {
-      console.log(resp);
-      // TODO Do something with resp.data
-    })
-    .catch((err) => {
-      console.log(err);
-    });
+    */
   }
 
   processData(issues) {
-    // issues.filter(issue => App.isIssue(issue))
-    //   .forEach(issue => {
-    //     console.log(`${issue.updated_at} ${issue.title} ${issue.state} ${issue.pull_request}`);
-    //   });
-
-    const openIssues = [];
+    /*const openIssues = [];
     const inProgressIssues = [];
-    const closedIssues = [];
+    const closedIssues = [];*/
 
     this.setState({issues: issues.filter(issue => App.isIssue(issue))});
   }
