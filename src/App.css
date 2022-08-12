@@ -1,6 +1,5 @@
 .App {
   text-align: left;
-  background-color: #282c34;
   color: white;
 }
 
@@ -38,6 +37,10 @@ td, th {
   border-color: black;
   border: 1px solid;
   padding: 10px;
+}
+
+.issue-row:hover {
+  background-color: green;
 }
 
 a:link {

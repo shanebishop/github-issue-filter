@@ -1,9 +1,10 @@
 import './App.css';
 import axios from 'axios';
 import React from 'react';
+import MarkdownView from 'react-showdown';
 
 const urlApi = 'https://dsgithub.trendmicro.com/api/v3';
-const beanBoardProjectId = 83; // This was found using the /orgs/deep-security/projects API endpoint
+//const beanBoardProjectId = 83; // This was found using the /orgs/deep-security/projects API endpoint
 
 class App extends React.Component {
   constructor(props) {
@@ -13,12 +14,15 @@ class App extends React.Component {
       authToken: '',
       issues: [],
       fetching: false,
+      fetchError: false,
+      selected: -1,
     };
 
     this.passwordFieldChanged = this.passwordFieldChanged.bind(this);
     this.onFetchDataBtnPressed = this.onFetchDataBtnPressed.bind(this);
     this.fetchData = this.fetchData.bind(this);
     this.processData = this.processData.bind(this);
+    this.onRowClick = this.onRowClick.bind(this);
   }
 
   render() {
@@ -32,28 +36,65 @@ class App extends React.Component {
               <th>ID</th>
               <th>Title</th>
               <th>Status</th>
+              <th>Last Updated</th>
             </tr>
           </thead>
           <tbody>
             {this.state.issues.map((issue, index) => {
-              return <tr key={index}>
-                <td>{issue.repository.full_name} #{issue.number}</td>
-                <td>
-                  <a
-                    href={issue.html_url} target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {issue.title}
-                  </a>
-                </td>
-                <td>{issue.state}</td>
-              </tr>;
+              const style = {cursor: 'pointer'};
+              // We must use Number.valueOf() to convert this.state.selected to same type as the index
+              if (index === Number(this.state.selected).valueOf()) {
+                style['background-color'] = 'orange';
+              }
+
+              const updated = new Date(issue.updated_at);
+              const displayOpts = {year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: 'numeric', timeZoneName: 'short'};
+              const dateDisplay = updated.toLocaleDateString('en-US', displayOpts);
+
+              return (
+                <tr
+                  key={index}
+                  onClick={this.onRowClick.bind(this, [index])}
+                  style={style}
+                  class="issue-row"
+                >
+                  <td>{issue.repository.full_name} #{issue.number}</td>
+                  <td>{issue.title}</td>
+                  <td>{issue.state}</td>
+                  <td>{dateDisplay}</td>
+                </tr>
+              );
             })}
           </tbody>
         </table>
       );
     } else if (this.state.fetching) {
       dataDisplay = <p>Please wait while data is fetched.</p>;
+    } else if (this.state.errorFetching) {
+      dataDisplay = <p>Failed to fetch data. Perhaps you entered the auth token incorrectly?</p>;
+    }
+
+    const selectedIssue = this.state.selected === null ? null : this.state.issues[this.state.selected];
+
+    var issueDisplay = null;
+    if (this.state.issues.length !== 0) {
+      if (selectedIssue) {
+        issueDisplay = (
+          <>
+            <h1>{selectedIssue.title}</h1>
+            <a
+              style={{ margin: '10px' }}
+              href={selectedIssue.html_url} target="_blank"
+              rel="noopener noreferrer"
+            >
+              View issue on GitHub
+            </a>
+            <MarkdownView markdown={selectedIssue.body} options={{ tables: true, emoji: true }} />
+          </>
+        );
+      } else {
+        issueDisplay = <p>Select an issue to view details.</p>;
+      }
     }
 
     return (
@@ -62,27 +103,25 @@ class App extends React.Component {
         <input type="password" id="token" name="token" onChange={this.passwordFieldChanged}></input>
         <button onClick={this.onFetchDataBtnPressed}>Fetch data</button>
         {dataDisplay}
+        {issueDisplay}
       </div>
     );
   }
 
+  onRowClick(index) {
+    this.setState({selected: index});
+  }
+
   passwordFieldChanged(e) {
-    console.log(this);
     this.setState({authToken: e.target.value});
   }
 
   onFetchDataBtnPressed() {
-    if (!this.state.authToken) {
-      // TODO Maybe display something to say that the token field was empty?
-      console.log('Button pressed no empty auth token')
-      return;
-    }
-
     this.fetchData();
   }
 
   fetchData() {
-    this.setState({fetching: true});
+    this.setState({fetching: true, errorFetching: false, issues: [], selected: -1});
 
     const config = {
       headers: {
@@ -97,11 +136,10 @@ class App extends React.Component {
       .then((resp) => {
         console.log(resp.data);
         this.processData(resp.data);
-        this.setState({fetching: true});
       })
       .catch((err) => {
         console.log(err);
-        this.setState({fetching: false});
+        this.setState({fetching: false, errorFetching: true, issues: [], selected: -1});
       });
 
     /*
