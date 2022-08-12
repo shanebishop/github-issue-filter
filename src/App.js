@@ -23,6 +23,7 @@ class App extends React.Component {
     this.fetchData = this.fetchData.bind(this);
     this.processData = this.processData.bind(this);
     this.onRowClick = this.onRowClick.bind(this);
+    this.onPasswordFieldKeyPress = this.onPasswordFieldKeyPress.bind(this);
   }
 
   render() {
@@ -112,12 +113,18 @@ class App extends React.Component {
     return (
       <div className="App">
         <label>Personal auth token:</label>
-        <input type="password" id="token" name="token" onChange={this.passwordFieldChanged}></input>
+        <input type="password" id="token" name="token" onChange={this.passwordFieldChanged} onKeyPress={this.onPasswordFieldKeyPress} />
         <button onClick={this.onFetchDataBtnPressed}>Fetch data</button>
         {dataDisplay}
         {issueDisplay}
       </div>
     );
+  }
+
+  onPasswordFieldKeyPress(e) {
+    if (e.key === 'Enter') {
+      this.fetchData();
+    }
   }
 
   onRowClick(index) {
