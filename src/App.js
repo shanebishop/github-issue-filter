@@ -44,7 +44,7 @@ class App extends React.Component {
               const style = {cursor: 'pointer'};
               // We must use Number.valueOf() to convert this.state.selected to same type as the index
               if (index === Number(this.state.selected).valueOf()) {
-                style['background-color'] = 'orange';
+                style.backgroundColor = 'orange';
               }
 
               const updated = new Date(issue.updated_at);
@@ -56,7 +56,7 @@ class App extends React.Component {
                   key={index}
                   onClick={this.onRowClick.bind(this, [index])}
                   style={style}
-                  class="issue-row"
+                  className="issue-row"
                 >
                   <td>{issue.repository.full_name} #{issue.number}</td>
                   <td>{issue.title}</td>
@@ -89,7 +89,13 @@ class App extends React.Component {
             >
               View issue on GitHub
             </a>
-            <MarkdownView markdown={selectedIssue.body} options={{ tables: true, emoji: true }} />
+            <MarkdownView
+              markdown={selectedIssue.body}
+              options={{
+                tables: true, emoji: true, strikethrough: true, tasklists: true, ghCodeBlocks: true, simplifiedAutoLink: true,
+                ghMentions: true, ghMentionsLink: 'https://dsgithub.trendmicro.com/{u}'
+              }}
+            />
           </>
         );
       } else {
