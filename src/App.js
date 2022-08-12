@@ -76,6 +76,11 @@ class App extends React.Component {
 
     const selectedIssue = this.state.selected === null ? null : this.state.issues[this.state.selected];
 
+    var labelsString = '';
+    if (selectedIssue) {
+      labelsString = `Labels: ${selectedIssue.labels.length !== 0 ? selectedIssue.labels.map(l => l.name).join(', ') : 'No labels assigned'}`;
+    }
+
     var issueDisplay = null;
     if (this.state.issues.length !== 0) {
       if (selectedIssue) {
@@ -89,6 +94,7 @@ class App extends React.Component {
             >
               View issue on GitHub
             </a>
+            <p>{labelsString}</p>
             <MarkdownView
               markdown={selectedIssue.body}
               options={{
