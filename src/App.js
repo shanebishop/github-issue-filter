@@ -15,6 +15,7 @@ class App extends React.Component {
       issues: [],
       fetching: false,
       fetchError: false,
+      fetchSuccess: false,
       selected: -1,
     };
 
@@ -73,6 +74,8 @@ class App extends React.Component {
       dataDisplay = <p>Please wait while data is fetched.</p>;
     } else if (this.state.errorFetching) {
       dataDisplay = <p>Failed to fetch data. Perhaps you entered the auth token incorrectly?</p>;
+    } else if (this.state.fetchSuccess && this.state.issues.length === 0) {
+      dataDisplay = <p>No issues updated in the last week.</p>;
     }
 
     const selectedIssue = this.state.selected === null ? null : this.state.issues[this.state.selected];
@@ -140,7 +143,7 @@ class App extends React.Component {
   }
 
   fetchData() {
-    this.setState({fetching: true, errorFetching: false, issues: [], selected: -1});
+    this.setState({fetching: true, errorFetching: false, fetchSuccess: false, issues: [], selected: -1});
 
     const config = {
       headers: {
@@ -158,7 +161,7 @@ class App extends React.Component {
       })
       .catch((err) => {
         console.log(err);
-        this.setState({fetching: false, errorFetching: true, issues: [], selected: -1});
+        this.setState({fetching: false, errorFetching: true, fetchSuccess: false, issues: [], selected: -1});
       });
 
     /*
@@ -178,7 +181,7 @@ class App extends React.Component {
     const inProgressIssues = [];
     const closedIssues = [];*/
 
-    this.setState({issues: issues.filter(issue => App.isIssue(issue))});
+    this.setState({issues: issues.filter(issue => App.isIssue(issue)), fetchSuccess: true, fetching: false, errorFetching: false});
   }
 
   static isIssue(issue) {
