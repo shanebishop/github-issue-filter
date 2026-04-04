@@ -1,4 +1,4 @@
 # github-issue-filter
-Hack Day Nineteen GitHub issue filter project
+This is my Trend Micro Hackathon (Hack Day Nineteen) GitHub issue filter project.
 
 To start app: `npm start`
